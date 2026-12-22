@@ -1,0 +1,46 @@
+name: Deploy Northern Diamond Preview to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build static site with decoded assets
+        run: |
+          mkdir -p site/assets
+          cp index.html styles.css app.js robots.txt site/
+          touch site/.nojekyll
+          for f in assets_b64/*.b64; do
+            base="$(basename "$f" .b64)"
+            base64 -d "$f" > "site/assets/$base"
+          done
+          ls -la site/ site/assets/
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
