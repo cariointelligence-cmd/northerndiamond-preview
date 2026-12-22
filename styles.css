@@ -410,3 +410,6 @@ a { color: inherit; text-decoration: none; }
   .section { padding: 64px 0; }
   .repair-band { padding: 32px 24px; }
 }
+
+/* Crisp white logo on dark obsidian header & footer */
+header img[alt*='Northern Diamond'], footer img[alt*='Northern Diamond'], .brand img, .footer-brand img { filter: brightness(0) invert(1) contrast(1.05); }
